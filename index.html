@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday To You!</title>
+    <!-- Nhúng font chữ Google Font mềm mại và đáng yêu -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Tone màu Pastel ngọt ngào */
+            background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #4a4a4a;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Tiêu đề bay bổng nghệ thuật */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4.5rem;
+            color: #d14949;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: bounce 2s infinite;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: #636e72;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* --- VÙNG ALBUM ẢNH KỶ NIỆM --- */
+        .album-container {
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 8px solid #fff;
+            background: #fff;
+            margin-bottom: 30px;
+        }
+
+        .slides {
+            display: none;
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .active-slide {
+            display: block;
+            animation: fadeEffect 1s;
+        }
+
+        /* Nút chuyển ảnh */
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            background-color: rgba(0,0,0,0.4);
+            border: none;
+            border-radius: 50%;
+            user-select: none;
+            transition: 0.3s;
+        }
+        .next { right: 10px; }
+        .prev { left: 10px; }
+        .prev:hover, .next:hover { background-color: rgba(0,0,0,0.8); }
+
+        /* --- NÚT BẤM BÍ MẬT --- */
+        .secret-btn {
+            background-color: #ff7675;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: 'Quicksand', sans-serif;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 118, 117, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .secret-btn:hover {
+            background-color: #e84393;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(232, 67, 147, 0.6);
+        }
+
+        /* --- KHUNG THƯ BÍ MẬT (POP-UP) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 10;
+        }
+
+        .modal-box {
+            background: #fffdf9;
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            position: relative;
+            transform: translateY(-50px);
+            transition: transform 0.4s ease;
+            border: 2px solid #ffb7b2;
+        }
+
+        .modal-box h2 {
+            font-family: 'Dancing Script', cursive;
+            color: #d14949;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .letter-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #4a4a4a;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 10px;
+            white-space: pre-line;
+            text-align: justify;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #ff7675;
+        }
+
+        /* Trạng thái khi mở Pop-up */
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-overlay.open .modal-box {
+            transform: translateY(0);
+        }
+
+        /* --- HIỆU ỨNG BÓNG BAY PASTEL --- */
+        .balloon {
+            width: 45px;
+            height: 55px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: absolute;
+            bottom: -100px;
+            animation: flyUp 7s linear infinite;
+            opacity: 0.8;
+            z-index: -1;
+        }
+
+        .balloon:before {
+            content: "";
+            position: absolute;
+            width: 1px;
+            height: 40px;
+            background: rgba(0,0,0,0.1);
+            bottom: -40px;
+            left: 22px;
+        }
+
+        /* --- CÁC ANIMATION --- */
+        @keyframes flyUp {
+            0% { bottom: -100px; transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(30px) rotate(5deg); }
+            100% { bottom: 105vh; transform: translateX(-30px) rotate(-5deg); }
+        }
+
+        @keyframes fadeEffect {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tiêu đề & Lời chúc ngắn -->
+    <h1>Happy Birthday! 🎂</h1>
+    <div class="subtitle">Chúc cậu một tuổi mới thật ngọt ngào và rực rỡ nhé!</div>
+
+    <!-- Album Ảnh Kỷ Niệm -->
+    <div class="album-container">
+        <img class="slides active-slide" src="https://picsum.photos" alt="Ảnh kỷ niệm 1">
+        <img class="slides" src="https://picsum.photos" alt="Ảnh kỷ niệm 2">
+        <img class="slides" src="https://picsum.photos" alt="Ảnh kỷ niệm 3">
+        
+        <button class="prev" onclick="plusSlides(-1)">❮</button>
+        <button class="next" onclick="plusSlides(1)">❯</button>
+    </div>
+
+    <!-- Nút bấm bí mật -->
+    <button class="secret-btn" onclick="openLetter()">
+        <span>🎁</span> Nhấp vào đây để nhận quà bí mật nhé!
+    </button>
+
+    <!-- Khung thư chúc mừng (Pop-up ẩn) -->
+    <div class="modal-overlay" id="letterModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeLetter()">&times;</button>
+            <h2>Gửi Cậu... ❤️</h2>
+            <div class="letter-content" id="textLetter">Chào cậu, lại một năm nữa trôi qua và ngày đặc biệt của cậu lại đến rồi! 
+
+Chúc cậu bước sang tuổi mới luôn ngập tràn niềm vui, nụ cười luôn nở trên môi và mọi dự định, ước mơ đều sớm trở thành hiện thực nhé. Cảm ơn cậu vì đã luôn là một phần thật tuyệt vời trong cuộc sống của tớ.
+
+Mong rằng những điều may mắn và hạnh phúc nhất trên thế giới này sẽ đến với cậu trong hôm nay và cả chuỗi ngày phía trước. Hãy có một ngày sinh nhật thật trọn vẹn và ý nghĩa bên những người thân yêu nha!</div>
+        </div>
+    </div>
+
+    <!-- Nhạc nền bài hát Happy Birthday lofi -->
+    <audio autoplay loop id="bgMusic">
+        <source src="https://soundhelix.com" type="audio/mpeg">
+    </audio>
+
+    <!-- Thùng chứa bóng bay -->
+    <div id="balloon-container"></div>
+
+    <script>
+        // --- Điều khiển Album ảnh ---
+        let slideIndex = 0;
+        const slides = document.getElementsByClassName("slides");
+
+        function showSlide(index) {
+            if (index >= slides.length) slideIndex = 0;
+            if (index < 0) slideIndex = slides.length - 1;
+            
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].classList.remove("active-slide");
+            }
+            slides[slideIndex].classList.add("active-slide");
+        }
+
+        function plusSlides(n) {
+            slideIndex += n;
+            showSlide(slideIndex);
+        }
+
+        setInterval(() => {
+            slideIndex++;
+            showSlide(slideIndex);
+        }, 4000);
+
+        // --- Điều khiển Thư bí mật (Pop-up) ---
+        const modal = document.getElementById("letterModal");
+        
+        function openLetter() {
+            modal.classList.add("open");
+        }
+
+        function closeLetter() {
+            modal.classList.remove("open");
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeLetter();
+            }
+        }
+
+        // --- Tạo bóng bay Pastel ngẫu nhiên ---
+        const balloonContainer = document.getElementById("balloon-container");
+        const pastelColors = ['#ffb7b2', '#ffdac1', '#e2f0cb', '#b5ead7', '#c7ceea', '#ff9aa2'];
+
+        function createBalloon() {
+            const balloon = document.createElement("div");
+            balloon.classList.add("balloon");
+            
+            balloon.style.left = Math.random() * 100 + "vw";
+            balloon.style.background = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+
+            const size = Math.random() * 20 + 35;
+            balloon.style.width = size + "px";
+            balloon.style.height = size * 1.25 + "px";
+            balloon.style.animationDuration = Math.random() * 3 + 5 + "s";
+
+            balloonContainer.appendChild(balloon);
+
+            setTimeout(() => { 
+                balloon.remove(); 
+            }, 8000);
+        }
+
+        setInterval(createBalloon, 400);
+
+        // Kích hoạt phát nhạc khi tương tác với màn hình
+        document.body.addEventListener('click', function() {
+            const audio = document.getElementById('bgMusic');
+            if (audio) {
+                audio.play().catch(err => console.log("Chờ tương tác người dùng để phát nhạc"));
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
